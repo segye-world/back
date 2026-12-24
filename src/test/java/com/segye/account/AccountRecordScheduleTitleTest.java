@@ -57,6 +57,11 @@ class AccountRecordScheduleTitleTest extends PostgresTestSupport {
                 categoryId, -1000L, DATE.atTime(14, 0), scheduleId, null, null));
     }
 
+    private AccountRecordDtos.AccountRecordResponse changeSchedule(Long recordId, Long scheduleId) {
+        return accountRecordService.update(member.getId(), recordId, new AccountRecordDtos.UpdateRequest(
+                categoryId, -1000L, DATE.atTime(14, 0), scheduleId, null, null));
+    }
+
     @Test
     @DisplayName("일정을 연결해 추가하면 응답에 일정 제목이 담긴다")
     void createReturnsScheduleTitle() {
@@ -75,5 +80,14 @@ class AccountRecordScheduleTitleTest extends PostgresTestSupport {
 
         assertThat(created.scheduleId()).isNull();
         assertThat(created.scheduleTitle()).isNull();
+    }
+
+    @Test
+    @DisplayName("연결된 일정을 바꾸거나 해제하면 일정 제목도 바뀐다")
+    void updateChangesScheduleTitle() {
+        Long recordId = record(schedule("스터디")).id();
+
+        assertThat(changeSchedule(recordId, schedule("회식")).scheduleTitle()).isEqualTo("회식");
+        assertThat(changeSchedule(recordId, null).scheduleTitle()).isNull();
     }
 }
