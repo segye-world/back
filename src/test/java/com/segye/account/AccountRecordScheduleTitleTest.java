@@ -10,6 +10,9 @@ import com.segye.member.MemberRepository;
 import com.segye.schedule.Schedule;
 import com.segye.schedule.ScheduleRepository;
 import com.segye.support.PostgresTestSupport;
+import jakarta.persistence.EntityManager;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,7 +20,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +43,9 @@ class AccountRecordScheduleTitleTest extends PostgresTestSupport {
 
     @Autowired
     ScheduleRepository scheduleRepository;
+
+    @Autowired
+    EntityManager entityManager;
 
     private Member member;
     private Long categoryId;
@@ -89,5 +97,35 @@ class AccountRecordScheduleTitleTest extends PostgresTestSupport {
 
         assertThat(changeSchedule(recordId, schedule("회식")).scheduleTitle()).isEqualTo("회식");
         assertThat(changeSchedule(recordId, null).scheduleTitle()).isNull();
+    }
+
+    @Test
+    @DisplayName("목록과 요약은 일정마다 추가 조회를 하지 않고, 일정 없는 기록도 빠뜨리지 않는다")
+    void listsLoadScheduleTitlesWithoutExtraQueries() {
+        record(schedule("스터디"));
+        record(schedule("회식"));
+        record(null);
+
+        assertTitlesLoadedTogether(() -> accountRecordService.listRange(member.getId(), DATE, DATE));
+        assertTitlesLoadedTogether(() -> accountRecordService.listMonthly(member.getId(), 2026, 9));
+        assertTitlesLoadedTogether(() -> accountRecordService.summary(member.getId(), 2026, 9).recentTransactions());
+    }
+
+    private void assertTitlesLoadedTogether(Supplier<List<AccountRecordDtos.AccountRecordResponse>> query) {
+        // 1차 캐시에 남은 일정이 추가 조회를 가리지 않도록 비운다.
+        entityManager.flush();
+        entityManager.clear();
+        Statistics statistics = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        boolean enabledBefore = statistics.isStatisticsEnabled();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        try {
+            assertThat(query.get())
+                    .extracting(AccountRecordDtos.AccountRecordResponse::scheduleTitle)
+                    .containsExactlyInAnyOrder("스터디", "회식", null);
+            assertThat(statistics.getEntityStatistics(Schedule.class.getName()).getFetchCount()).isZero();
+        } finally {
+            statistics.setStatisticsEnabled(enabledBefore);
+        }
     }
 }
