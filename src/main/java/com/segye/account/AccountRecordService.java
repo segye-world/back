@@ -216,6 +216,7 @@ public class AccountRecordService {
                 ar.getAmount(),
                 ar.getTransactionTime(),
                 schedule != null ? schedule.getId() : null,
+                schedule != null ? schedule.getTitle() : null,
                 ar.getMemo()
         );
     }

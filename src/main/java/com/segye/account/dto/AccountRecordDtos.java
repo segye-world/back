@@ -37,6 +37,7 @@ public class AccountRecordDtos {
             Long amount,
             LocalDateTime transactionTime,
             Long scheduleId,
+            String scheduleTitle,   // 연결된 일정이 없으면 null
             String memo
     ) {
     }
