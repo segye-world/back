@@ -5,6 +5,7 @@ import com.segye.auth.kakao.KakaoClient;
 import com.segye.budget.BudgetRepository;
 import com.segye.category.CategoryRepository;
 import com.segye.category.CategoryService;
+import com.segye.member.dto.MemberDtos;
 import com.segye.schedule.ScheduleRepository;
 import com.segye.todo.TodoRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,14 @@ public class MemberService {
         Member member = memberRepository.saveAndFlush(new Member(provider, providerId, nickname));
         categoryService.createDefaultCategories(member);
         return member;
+    }
+
+    /** 로그인한 회원의 정보를 돌려준다. */
+    @Transactional(readOnly = true)
+    public MemberDtos.MeResponse getMe(Long memberId) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new SecurityException("회원이 없습니다."));
+        return new MemberDtos.MeResponse(member.getId(), member.getNickname(), member.getProvider());
     }
 
     /** 회원과 회원의 데이터를 지우고, 지운 회원을 돌려준다. 카카오 연결 끊기는 커밋 뒤에 따로 한다. */
