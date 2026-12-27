@@ -69,4 +69,11 @@ class AccountRecordPeriodTest extends PostgresTestSupport {
         assertThat(times(accountRecordService.listRange(memberId, firstDay, firstDay)))
                 .containsExactly(DECEMBER_FIRST);
     }
+
+    @Test
+    @DisplayName("월별 조회는 다음 달 1일 00:00 내역을 포함하지 않는다")
+    void monthlyExcludesNextMonthMidnight() {
+        assertThat(times(accountRecordService.listMonthly(memberId, 2026, 11))).containsExactly(NOVEMBER_LAST);
+        assertThat(times(accountRecordService.listMonthly(memberId, 2026, 12))).containsExactly(DECEMBER_FIRST);
+    }
 }
