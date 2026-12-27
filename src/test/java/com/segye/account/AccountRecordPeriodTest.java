@@ -76,4 +76,16 @@ class AccountRecordPeriodTest extends PostgresTestSupport {
         assertThat(times(accountRecordService.listMonthly(memberId, 2026, 11))).containsExactly(NOVEMBER_LAST);
         assertThat(times(accountRecordService.listMonthly(memberId, 2026, 12))).containsExactly(DECEMBER_FIRST);
     }
+
+    @Test
+    @DisplayName("월 요약과 카테고리 요약은 1일 00:00 내역을 그 달에만 합산한다")
+    void summariesCountMidnightRecordOnce() {
+        assertThat(accountRecordService.summary(memberId, 2026, 11).totalExpense()).isEqualTo(1000L);
+        assertThat(accountRecordService.summary(memberId, 2026, 12).totalExpense()).isEqualTo(2000L);
+
+        assertThat(accountRecordService.categorySummary(memberId, 2026, 11, CategoryType.EXPENSE).totalAmount())
+                .isEqualTo(1000L);
+        assertThat(accountRecordService.categorySummary(memberId, 2026, 12, CategoryType.EXPENSE).totalAmount())
+                .isEqualTo(2000L);
+    }
 }
