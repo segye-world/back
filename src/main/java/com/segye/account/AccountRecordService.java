@@ -60,7 +60,8 @@ public class AccountRecordService {
         LocalDateTime start = from.atStartOfDay();
         LocalDateTime endExclusive = to.plusDays(1).atStartOfDay();
 
-        return repo.findByMember_IdAndTransactionTimeBetweenOrderByTransactionTimeAsc(memberId, start, endExclusive)
+        return repo.findByMember_IdAndTransactionTimeGreaterThanEqualAndTransactionTimeLessThanOrderByTransactionTimeAsc(
+                        memberId, start, endExclusive)
                 .stream().map(this::toDto).toList();
     }
 
@@ -70,7 +71,8 @@ public class AccountRecordService {
         LocalDateTime start = ym.atDay(1).atStartOfDay();
         LocalDateTime endExclusive = ym.plusMonths(1).atDay(1).atStartOfDay();
 
-        return repo.findByMember_IdAndTransactionTimeBetweenOrderByTransactionTimeAsc(memberId, start, endExclusive)
+        return repo.findByMember_IdAndTransactionTimeGreaterThanEqualAndTransactionTimeLessThanOrderByTransactionTimeAsc(
+                        memberId, start, endExclusive)
                 .stream().map(this::toDto).toList();
     }
 
@@ -134,7 +136,8 @@ public class AccountRecordService {
         YearMonth ym = YearMonth.of(year, month);
         LocalDateTime start = ym.atDay(1).atStartOfDay();
         LocalDateTime endExclusive = ym.plusMonths(1).atDay(1).atStartOfDay();
-        return repo.findByMember_IdAndTransactionTimeBetweenOrderByTransactionTimeAsc(memberId, start, endExclusive);
+        return repo.findByMember_IdAndTransactionTimeGreaterThanEqualAndTransactionTimeLessThanOrderByTransactionTimeAsc(
+                        memberId, start, endExclusive);
     }
 
     private long sumByType(List<AccountRecord> records, CategoryType type) {
