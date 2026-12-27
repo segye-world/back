@@ -16,10 +16,6 @@ public interface AccountRecordRepository extends JpaRepository<AccountRecord, Lo
             Long memberId, LocalDateTime from, LocalDateTime toExclusive
     );
 
-    List<AccountRecord> findByMember_IdAndTransactionTimeBetweenOrderByTransactionTimeDesc(
-            Long memberId, LocalDateTime from, LocalDateTime to
-    );
-
     List<AccountRecord> findByMember_Id(Long memberId);
 
     Optional<AccountRecord> findByIdAndMember_Id(Long id, Long memberId);
