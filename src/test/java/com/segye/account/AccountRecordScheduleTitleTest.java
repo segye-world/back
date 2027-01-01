@@ -62,7 +62,7 @@ class AccountRecordScheduleTitleTest extends PostgresTestSupport {
 
     private AccountRecordDtos.AccountRecordResponse record(Long scheduleId) {
         return accountRecordService.create(member.getId(), new AccountRecordDtos.CreateRequest(
-                categoryId, -1000L, DATE.atTime(14, 0), scheduleId, null, null));
+                categoryId, -1000L, DATE.atTime(14, 0), scheduleId, null, null, null));
     }
 
     private AccountRecordDtos.AccountRecordResponse changeSchedule(Long recordId, Long scheduleId) {

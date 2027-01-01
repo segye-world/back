@@ -51,7 +51,7 @@ class AccountRecordPeriodTest extends PostgresTestSupport {
 
     private void record(long amount, LocalDateTime time) {
         accountRecordService.create(memberId, new AccountRecordDtos.CreateRequest(
-                categoryId, amount, time, null, null, null));
+                categoryId, amount, time, null, null, null, null));
     }
 
     private static List<LocalDateTime> times(List<AccountRecordDtos.AccountRecordResponse> records) {

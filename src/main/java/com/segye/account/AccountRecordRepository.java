@@ -20,6 +20,8 @@ public interface AccountRecordRepository extends JpaRepository<AccountRecord, Lo
 
     Optional<AccountRecord> findByIdAndMember_Id(Long id, Long memberId);
 
+    Optional<AccountRecord> findByMember_IdAndImportKey(Long memberId, String importKey);
+
     boolean existsByCategory_Id(Long categoryId);
 
     void deleteByMember_Id(Long memberId);
