@@ -17,6 +17,10 @@ public class AccountRecordDtos {
             String memo,
             @Size(max = 64) String importKey  // 같은 등록 요청인지 구분하는 값, nullable — 없으면 매번 새로 저장
     ) {
+        // 빈 값끼리 같은 요청으로 묶이지 않도록 값이 없는 것으로 본다.
+        public CreateRequest {
+            if (importKey != null && importKey.isBlank()) importKey = null;
+        }
     }
 
     public record UpdateRequest(
