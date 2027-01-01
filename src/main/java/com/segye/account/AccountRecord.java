@@ -13,6 +13,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.OnDelete;
@@ -25,6 +26,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "account_record", indexes = {
         @Index(name = "idx_ar_member_time", columnList = "member_id,transaction_time")
+}, uniqueConstraints = {
+        @UniqueConstraint(name = "uk_account_record_member_import_key", columnNames = {"member_id", "import_key"})
 })
 public class AccountRecord {
 
@@ -65,6 +68,10 @@ public class AccountRecord {
     @Column(length = 500)
     private String memo;
 
+    // 같은 등록 요청이 다시 왔는지 구분하는 값. 앱이 보내지 않으면 null 이다.
+    @Column(name = "import_key", length = 64)
+    private String importKey;
+
     public AccountRecord(Member member, Category category, Category sourceCategory,
                          Long amount, LocalDateTime transactionTime, Schedule schedule, String memo) {
         this.member = member;
@@ -74,6 +81,13 @@ public class AccountRecord {
         this.transactionTime = transactionTime;
         this.schedule = schedule;
         this.memo = memo;
+    }
+
+    public AccountRecord(Member member, Category category, Category sourceCategory,
+                         Long amount, LocalDateTime transactionTime, Schedule schedule, String memo,
+                         String importKey) {
+        this(member, category, sourceCategory, amount, transactionTime, schedule, memo);
+        this.importKey = importKey;
     }
 
     public void update(Category category, Category sourceCategory,
