@@ -97,4 +97,16 @@ class AccountRecordImportKeyTest extends PostgresTestSupport {
         assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(1);
         assertThat(second).isEqualTo(first);
     }
+
+    @Test
+    @DisplayName("다른 회원이 같은 importKey 를 쓰면 각각 저장한다")
+    void sameKeyIsSeparatePerMember() throws Exception {
+        Member other = member();
+        long mine = create(member, categoryId, "key-1");
+        long others = create(other, expenseCategory(other), "key-1");
+
+        assertThat(others).isNotEqualTo(mine);
+        assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(1);
+        assertThat(accountRecordRepository.findByMember_Id(other.getId())).hasSize(1);
+    }
 }
