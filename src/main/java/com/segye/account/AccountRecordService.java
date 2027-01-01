@@ -19,6 +19,7 @@ import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,13 +46,18 @@ public class AccountRecordService {
 
     public AccountRecordDtos.AccountRecordResponse create(Long memberId, AccountRecordDtos.CreateRequest req) {
         Member member = memberRepo.findById(memberId).orElseThrow(() -> new SecurityException("회원이 없습니다."));
+        if (req.importKey() != null) {
+            Optional<AccountRecord> existing = repo.findByMember_IdAndImportKey(memberId, req.importKey());
+            if (existing.isPresent()) return toDto(existing.get());
+        }
+
         Category category = findCategory(memberId, req.categoryId());
 
         Schedule schedule = findSchedule(memberId, req.scheduleId());
         Category sourceCategory = findSourceCategory(memberId, req.sourceCategoryId());
 
         AccountRecord saved = repo.save(new AccountRecord(member, category, sourceCategory,
-                req.amount(), req.transactionTime(), schedule, req.memo()));
+                req.amount(), req.transactionTime(), schedule, req.memo(), req.importKey()));
         return toDto(saved);
     }
 
