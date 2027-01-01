@@ -120,4 +120,13 @@ class AccountRecordImportKeyTest extends PostgresTestSupport {
 
         assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(4);
     }
+
+    @Test
+    @DisplayName("importKey 는 64자까지 받고 65자부터 400 을 돌려준다")
+    void rejectsTooLongKey() throws Exception {
+        request(member, categoryId, "k".repeat(64)).andExpect(status().isOk());
+        request(member, categoryId, "k".repeat(65)).andExpect(status().isBadRequest());
+
+        assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(1);
+    }
 }
