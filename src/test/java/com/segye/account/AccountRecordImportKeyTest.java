@@ -109,4 +109,15 @@ class AccountRecordImportKeyTest extends PostgresTestSupport {
         assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(1);
         assertThat(accountRecordRepository.findByMember_Id(other.getId())).hasSize(1);
     }
+
+    @Test
+    @DisplayName("내용이 같아도 importKey 가 없거나 다르면 매번 저장한다")
+    void savesEveryTimeWithoutSameKey() throws Exception {
+        create(member, categoryId, null);
+        create(member, categoryId, null);
+        create(member, categoryId, "key-1");
+        create(member, categoryId, "key-2");
+
+        assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(4);
+    }
 }
