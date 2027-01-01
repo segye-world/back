@@ -81,11 +81,11 @@ class CategoryOwnershipTest extends PostgresTestSupport {
     @Test
     void creatingAndUpdatingRecordsRejectsAnotherMembersCategories() {
         LocalDateTime time = LocalDateTime.of(2026, 11, 22, 10, 0);
-        Long recordId = records.create(memberId, new CreateRequest(expenseId, -1000L, time, null, sourceId, null)).id();
+        Long recordId = records.create(memberId, new CreateRequest(expenseId, -1000L, time, null, sourceId, null, null)).id();
 
-        assertThatThrownBy(() -> records.create(memberId, new CreateRequest(otherCategoryId, 1000L, time, null, null, null)))
+        assertThatThrownBy(() -> records.create(memberId, new CreateRequest(otherCategoryId, 1000L, time, null, null, null, null)))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> records.create(memberId, new CreateRequest(expenseId, -1000L, time, null, otherCategoryId, null)))
+        assertThatThrownBy(() -> records.create(memberId, new CreateRequest(expenseId, -1000L, time, null, otherCategoryId, null, null)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> records.update(memberId, recordId,
                 new UpdateRequest(otherCategoryId, 1000L, time, null, null, null)))
@@ -99,7 +99,7 @@ class CategoryOwnershipTest extends PostgresTestSupport {
     void deletingSourceOnlyCategoryKeepsTheRecordAndDeletingMainCategoryIsRejected() {
         LocalDate day = LocalDate.of(2026, 11, 22);
         Long recordId = records.create(memberId,
-                new CreateRequest(expenseId, -1000L, day.atTime(10, 0), null, sourceId, "메모")).id();
+                new CreateRequest(expenseId, -1000L, day.atTime(10, 0), null, sourceId, "메모", null)).id();
 
         categoryService.delete(memberId, sourceId);
         entityManager.clear();

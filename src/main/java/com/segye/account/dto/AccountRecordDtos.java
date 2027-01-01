@@ -1,6 +1,7 @@
 package com.segye.account.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,7 +14,8 @@ public class AccountRecordDtos {
             @NotNull LocalDateTime transactionTime,
             Long scheduleId,
             Long sourceCategoryId,  // 수입원(=지출 수단) 카테고리 id, nullable — 수입 기록처럼 필요 없는 경우
-            String memo
+            String memo,
+            @Size(max = 64) String importKey  // 같은 등록 요청인지 구분하는 값, nullable — 없으면 매번 새로 저장
     ) {
     }
 
