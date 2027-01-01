@@ -129,4 +129,16 @@ class AccountRecordImportKeyTest extends PostgresTestSupport {
 
         assertThat(accountRecordRepository.findByMember_Id(member.getId())).hasSize(1);
     }
+
+    @Test
+    @DisplayName("빈 importKey 는 없는 값으로 보고 매번 저장한다")
+    void blankKeyIsTreatedAsMissing() throws Exception {
+        create(member, categoryId, "");
+        create(member, categoryId, "");
+        create(member, categoryId, " ");
+
+        assertThat(accountRecordRepository.findByMember_Id(member.getId()))
+                .hasSize(3)
+                .allSatisfy(record -> assertThat(record.getImportKey()).isNull());
+    }
 }
